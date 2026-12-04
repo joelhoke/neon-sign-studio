@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build a Portfolio Studio"
+  short_description: "Build reusable studios with portfolio playgrounds"
+  default_prompt: "Use $build-portfolio-studio to build a standalone creative studio and prepare its gallery integration for my personal site."
