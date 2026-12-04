@@ -15,7 +15,7 @@ import {
   bounds,
 } from '../src/core/model';
 import { DocumentHistory } from '../src/core/history';
-import { importSVG, loadFonts, regenerateText } from '../src/core/importers';
+import { importSVG, loadFonts, regenerateText, textInputSize } from '../src/core/importers';
 import { toSVG } from '../src/core/exports';
 import {
   saveProject,
@@ -36,6 +36,20 @@ beforeAll(async () => {
   await loadFonts('/fonts/');
 });
 describe('editable geometry', () => {
+  it('sizes canvas text inputs for spaces and empty lines without relying on contours', () => {
+    for (const font of ['barlow', 'space', 'dm']) {
+      const node = textNode('OPEN');
+      node.text!.font = font;
+      const initial = textInputSize(node);
+      node.text!.value = 'OPEN     ';
+      expect(textInputSize(node).width).toBeGreaterThan(initial.width);
+      node.text!.value = 'OPEN\n\n';
+      expect(textInputSize(node).height).toBeCloseTo(initial.height + node.text!.size * 2.5);
+      node.text!.value = '';
+      expect(textInputSize(node).width).toBeGreaterThan(0);
+      expect(textInputSize(node).height).toBeGreaterThan(0);
+    }
+  });
   it('bounds the visible Bézier curve rather than its off-curve handles', () => {
     const node = pathNode('Arch', [
       {

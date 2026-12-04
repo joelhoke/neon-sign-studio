@@ -1611,3 +1611,52 @@ kbd {
   fill: #ffffff;
   stroke: #b8d4b0;
 }
+
+/* Match the contour fonts, with explicit metrics for a predictable canvas baseline. */
+@font-face {
+  font-family: Neon-barlow;
+  src: url('/fonts/barlow.woff') format('woff');
+  ascent-override: 100%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: Neon-space;
+  src: url('/fonts/space.woff') format('woff');
+  ascent-override: 100%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: Neon-dm;
+  src: url('/fonts/dm.woff') format('woff');
+  ascent-override: 100%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+.design-svg .canvas-text-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 1px solid #b8d4b0;
+  outline-offset: 6px;
+  background: #111316b8;
+  line-height: 1.25;
+  font-weight: 400;
+  font-kerning: normal;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  caret-color: #e1efd9;
+  cursor: text;
+  user-select: text;
+  touch-action: auto;
+}
+.canvas-text-input::selection {
+  color: #fff;
+  background: #53694db3;
+}

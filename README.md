@@ -14,7 +14,7 @@ Open **http://127.0.0.1:5173/**. Vite prints another port if this one is occupie
 - Draw with **D**, select with **V**, edit points with **A**, or create Bézier paths with **P**. Drag a pen point to create handles; press Enter to finish.
 - Drag selected objects to move them. Drag any corner handle to resize proportionally with the opposite corner fixed; the grab areas stay the same size while zooming. Use the upper round handle to rotate. Fine-tune individual transforms in **Position & shape**.
 - Shift-select multiple layers to group, align, or style them together. Use **⌘/Ctrl Z** and **Shift ⌘/Ctrl Z** for undo and redo.
-- Text stays editable until **Convert to editable paths**. Once converted, each outline can be edited with point handles. Glyph outlines include counters (the holes in O, P, etc.).
+- **Add text** starts typing on the canvas. Double-click existing text to edit it again (or select it and press Enter while the canvas is focused). Enter adds a line; Cmd/Ctrl+Enter or clicking away finishes; Escape restores the text from before the session. The side panel stays in sync, and each typing session is one undo step. Text stays editable until **Convert to editable paths**. Once converted, each outline can be edited with point handles. Glyph outlines include counters (the holes in O, P, etc.).
 - Drop in an SVG or image. Images are references until **Trace image** creates editable contour tubes. Threshold, invert, and simplification affect tracing. This is outline tracing, not an automatic reconstruction of physical tubing from a photograph.
 - Use **Scene** for wall material, ambient light, bloom, wall distance, backing, and clips.
 - Scenes flicker on when opened, created, imported, or reset, including presets. Each opening picks a double-pause-single, quick-double, hesitant, or sputtering rhythm with varied timing and brightness, settling fully lit in 0.5–1 second. Tubes and wall spill light together; ordinary edits do not restart it. Reduced motion and paused previews skip ignition, and exports skip startup flickers.
@@ -98,6 +98,7 @@ node scripts/power-on-tests.mjs
 node scripts/preset-tests.mjs
 node scripts/depth-preview.mjs
 node scripts/editor-tests.mjs
+node scripts/canvas-text-tests.mjs
 node scripts/failure-tests.mjs
 # With the portfolio at port 8788:
 node scripts/gallery-tests.mjs

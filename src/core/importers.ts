@@ -18,6 +18,29 @@ export async function loadFonts(base = import.meta.env.BASE_URL + 'fonts/') {
     }),
   );
 }
+// Include spaces and empty lines: contour bounds alone cannot size a text input.
+export function textInputSize(n: NeonNode) {
+  const text = n.text!;
+  const font = fonts.get(text.font);
+  const widths = text.value.split('\n').map((line) => {
+    if (!font) return line.length * text.size * 0.6;
+    const glyphs = font.stringToGlyphs(line);
+    return glyphs.reduce(
+      (width, glyph, i) =>
+        width +
+        ((glyph.advanceWidth ?? font.unitsPerEm) * text.size) / font.unitsPerEm +
+        (i < glyphs.length - 1
+          ? (font.getKerningValue(glyph, glyphs[i + 1]) * text.size) / font.unitsPerEm +
+            text.spacing
+          : 0),
+      0,
+    );
+  });
+  return {
+    width: Math.max(text.size * 2, ...widths) + Math.max(0, text.spacing) + text.size * 0.15,
+    height: Math.max(1, widths.length) * text.size * 1.25 + text.size * 0.1,
+  };
+}
 export function regenerateText(n: NeonNode): NeonNode {
   if (!n.text || n.kind !== 'text') return n;
   const font = fonts.get(n.text.font);

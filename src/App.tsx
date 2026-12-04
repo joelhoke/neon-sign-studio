@@ -173,6 +173,8 @@ export default function App() {
     docRef = useRef(doc),
     history = useRef(new DocumentHistory());
   const [brush, setBrush] = useState<TubeStyle>(tube);
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const textSession = useRef<{ documentId: string; node: NeonNode } | null>(null);
   const [selected, setSelected] = useState<string[]>([]),
     [tool, setTool] = useState<Tool>('select'),
     [color, setColor] = useState('#ff365c'),
@@ -216,6 +218,50 @@ export default function App() {
     change(fn(docRef.current));
     commit();
   }
+  function startTextEditing(id: string) {
+    const node = docRef.current.nodes.find((n) => n.id === id);
+    if (!node?.text || node.kind !== 'text' || node.locked || !node.visible) return;
+    if (textSession.current) finishTextEditing();
+    begin();
+    textSession.current = { documentId: docRef.current.id, node: structuredClone(node) };
+    setEditingTextId(id);
+    setSelected([id]);
+    setTool('select');
+    setTab('object');
+  }
+  function changeText(value: string) {
+    const session = textSession.current;
+    if (!session || session.documentId !== docRef.current.id) return;
+    change({
+      ...docRef.current,
+      nodes: docRef.current.nodes.map((n) =>
+        n.id === session.node.id
+          ? regenerateText({
+              ...n,
+              name: value.split('\n')[0] || 'Text',
+              text: { ...n.text!, value: value.slice(0, 300) },
+            })
+          : n,
+      ),
+    });
+  }
+  function finishTextEditing(cancel = false) {
+    const session = textSession.current;
+    textSession.current = null;
+    if (session?.documentId === docRef.current.id) {
+      if (cancel)
+        change({
+          ...docRef.current,
+          nodes: docRef.current.nodes.map((n) => (n.id === session.node.id ? session.node : n)),
+        });
+      commit();
+    }
+    setEditingTextId(null);
+  }
+  useEffect(() => {
+    textSession.current = null;
+    setEditingTextId(null);
+  }, [doc.id]);
   function undo() {
     const next = history.current.undo(docRef.current);
     if (JSON.stringify(next.camera) !== JSON.stringify(docRef.current.camera))
@@ -259,11 +305,17 @@ export default function App() {
     if (['draw', 'pen', 'line', 'rectangle', 'ellipse'].includes(next)) setSelected([]);
   }
   function addText() {
+    if (docRef.current.nodes.length >= 500) {
+      setNotice('A project can contain up to 500 objects. Remove or simplify some objects first.');
+      return;
+    }
     const n = regenerateText(textNode('Your words'));
     n.text!.size = 150;
     const next = regenerateText(n);
     add([next]);
     setTool('select');
+    if (view === 'preview') setView('split');
+    startTextEditing(next.id);
   }
   function remove() {
     if (!editable.length) return;
@@ -843,6 +895,10 @@ export default function App() {
                 onBegin={begin}
                 onCommit={commit}
                 onChange={change}
+                editingTextId={editingTextId}
+                onEditText={startTextEditing}
+                onTextChange={changeText}
+                onTextFinish={finishTextEditing}
                 onAdd={(n) => add([{ ...n, style: { ...brush, color } }])}
                 expanded={view === 'design'}
                 onExpand={() => setView(view === 'design' ? 'split' : 'design')}
@@ -1632,8 +1688,10 @@ export default function App() {
                     or add a shape. Every path becomes a rounded neon tube.
                   </p>
                   <p>
-                    <strong>Give it some words.</strong> Add text, choose a typeface, then tune
-                    spacing and size. Convert to paths when you want to move individual points.
+                    <strong>Give it some words.</strong> Add text to type directly on the canvas, or
+                    double-click existing text to edit it. Enter adds a line; ⌘/Ctrl+Enter or
+                    clicking away finishes; Escape cancels. The side panel also edits your words,
+                    typeface, spacing, and size. Convert to paths to move individual points.
                   </p>
                   <p>
                     <strong>Bring your own artwork.</strong> Drop in SVGs or images. Trace
